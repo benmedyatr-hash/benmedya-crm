@@ -82,6 +82,10 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
 .giris form{width:100%;max-width:380px;padding:32px 26px}
 .giris h1{font-size:21px;margin-top:16px}.giris p{color:var(--soluk);font-size:13.5px;margin-top:4px}
 .gizli{display:none!important}
+.acilis{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;text-align:center;color:var(--soluk);font-size:14px}
+.acilis img{width:72px;height:72px;border-radius:18px}
+.acilis i{width:22px;height:22px;border:2.5px solid var(--cizgi);border-top-color:var(--vurgu);border-radius:50%;animation:don .8s linear infinite}
+@keyframes don{to{transform:rotate(360deg)}}
 .alt-cubuk{display:none}
 /* Sol sütun: bilgisayarda sabit, telefonda soldan açılır; Çıkış en altta (kullanıcı, 25.12.2026) */
 #panel{padding-left:220px}
@@ -136,7 +140,14 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
 </style>
 </head>
 <body>
-<div class="giris" id="girisEkran">
+<!-- Oturum doğrulanana kadar şifre ekranı değil logo görünür; şifre yalnız oturum yoksa sorulur. -->
+<div class="acilis" id="acilis"><img src="ikon-192.png?v=2" alt="CRM Yönetim"><i id="acDon" role="status" aria-label="Açılıyor"></i>
+  <div id="acHata" class="gizli"><p>Bağlantı kurulamadı.</p><button class="btn btn-ana" style="margin-top:14px" onclick="location.reload()">Yeniden dene</button></div></div>
+<script>
+function acilisHata(){document.getElementById('acDon').classList.add('gizli');document.getElementById('acHata').classList.remove('gizli')}
+const acilisSayac=setTimeout(acilisHata,20000);
+</script>
+<div class="giris gizli" id="girisEkran">
   <form class="kart" onsubmit="giris(event)">
     <div class="logo" style="width:48px;height:48px"><img src="ikon-192.png?v=2" alt="CRM Yönetim"></div>
     <h1>Yönetim paneli</h1><p>Yalnız yönetici hesabıyla girilir.</p>
@@ -213,13 +224,17 @@ async function giris(e){
 }
 async function cikis(){await sb.auth.signOut();location.reload()}
 async function basla(){
-  const{data:{session}}=await sb.auth.getSession();
-  if(!session)return;
-  const{data:y}=await sb.from('yoneticiler').select('user_id').eq('user_id',session.user.id).maybeSingle();
-  if(!y){$('gm').innerHTML='<div class="uyari">Bu hesabın yönetici yetkisi yok.</div>';await sb.auth.signOut();return}
-  $('girisEkran').classList.add('gizli');$('panel').classList.remove('gizli');
-  yukle();
+  const{data:{session},error:oh}=await sb.auth.getSession();
+  if(!session){if(oh&&localStorage.getItem('crm-yonetim'))return acilisHata();ekran('girisEkran');return}
+  yukle(); // liste, yetki denetimini beklemeden istenir; yetkisize sunucu zaten vermez
+  const{data:y,error:yh}=await sb.from('yoneticiler').select('user_id').eq('user_id',session.user.id).maybeSingle();
+  if(yh){ // bağlantı hatası: oturum KAPATILMAZ
+    if($('girisEkran').classList.contains('gizli'))acilisHata();else $('gm').innerHTML='<div class="uyari">Bağlantı kurulamadı, tekrar deneyin.</div>';
+    return}
+  if(!y){ekran('girisEkran');$('gm').innerHTML='<div class="uyari">Bu hesabın yönetici yetkisi yok.</div>';await sb.auth.signOut();return}
+  ekran('panel');
 }
+function ekran(ad){clearTimeout(acilisSayac);['acilis','girisEkran','panel'].forEach(x=>$(x).classList.toggle('gizli',x!==ad))}
 async function yukle(){
   const{data,error}=await sb.rpc('yonetici_liste');
   if(error){$('liste').innerHTML=`<div class="bos">${k(HATA(error.message))}</div>`;return}
@@ -400,7 +415,7 @@ function gozEkle(){
 }
 new MutationObserver(gozEkle).observe(document.body,{childList:true,subtree:true});gozEkle();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-basla();
+basla().catch(acilisHata);
 </script>
 </body>
 </html>
