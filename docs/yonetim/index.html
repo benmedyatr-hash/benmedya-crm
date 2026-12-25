@@ -83,6 +83,17 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
 .giris h1{font-size:21px;margin-top:16px}.giris p{color:var(--soluk);font-size:13.5px;margin-top:4px}
 .gizli{display:none!important}
 .alt-cubuk{display:none}
+/* Sol sütun: bilgisayarda sabit, telefonda soldan açılır; Çıkış en altta (kullanıcı, 25.12.2026) */
+#panel{padding-left:220px}
+.yan{position:fixed;left:0;top:0;bottom:0;width:220px;z-index:40;background:var(--kart);border-right:1px solid var(--cizgi);display:flex;flex-direction:column;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.yan .marka{height:40px;margin:0 4px 18px}
+.yan button{display:flex;align-items:center;gap:12px;width:100%;height:44px;padding:0 12px;border-radius:10px;font-weight:500;text-align:left}
+.yan button:hover{background:#fafafb}
+.yan button.secili{background:var(--vurgu-acik);color:var(--vurgu);font-weight:600}
+.yan svg,.menu-ac svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.yan-cikis{margin-top:auto;padding-top:10px;border-top:1px solid var(--cizgi)}
+.yan .yan-cikis button{color:var(--kirmizi)}.yan .yan-cikis button:hover{background:var(--kirmizi-acik)}
+.menu-ac,.yan-perde{display:none}
 .goz-kap{position:relative;display:block}
 .goz-kap input{padding-right:48px}
 .goz{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:40px;height:38px;display:grid;place-items:center;color:#a1a1aa;border-radius:8px;background:none;border:0;cursor:pointer}
@@ -99,6 +110,15 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
   /* Alt çubuk: Kalkan ve Hesap'takiyle aynı ölçü ve düzen; ortada yükselen Genel Bakış, en sağda çift oklu Geri (kullanıcı, 25.12.2026) */
   main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   header .yeni-ust{display:none}
+  #panel{padding-left:0}
+  header{justify-content:flex-start;gap:10px}
+  .menu-ac{display:grid;place-items:center;width:42px;height:42px;margin-left:-8px;border-radius:10px}.menu-ac svg{width:24px;height:24px}
+  .yan{width:min(80vw,280px);transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility .22s;border-right:0}
+  .yan-perde{display:block;position:fixed;inset:0;background:rgba(20,16,22,.45);z-index:39;opacity:0;pointer-events:none;transition:opacity .22s}
+  body.menu-acik{overflow:hidden}
+  body.menu-acik .yan{transform:none;visibility:visible;box-shadow:8px 0 30px rgba(0,0,0,.2)}
+  body.menu-acik .yan-perde{opacity:1;pointer-events:auto}
+  body.menu-acik .alt-cubuk{display:none}
   .alt-cubuk{display:flex;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:20;height:calc(58px + env(safe-area-inset-bottom,0px));padding:0 8px env(safe-area-inset-bottom,0px);
     background:#fff;border:1px solid var(--cizgi);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -3px 14px rgba(20,20,30,.08)}
   .alt-cubuk button{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;line-height:13px;font-weight:600;color:var(--soluk);-webkit-tap-highlight-color:transparent}
@@ -128,9 +148,21 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
 </div>
 
 <div id="panel" class="gizli">
+  <aside class="yan" id="yan">
+    <div class="marka"><div class="logo"><img src="ikon-192.png?v=2" alt=""></div><div><b>CRM</b><small>YÖNETİM</small></div></div>
+    <nav aria-label="Menü">
+      <button type="button" data-suz="" class="secili" onclick="genelBakis()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="9.5" rx="2"/><rect x="14" y="3" width="7" height="5.5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7.5" height="5" rx="2"/></svg>Genel Bakış</button>
+      <button type="button" onclick="yeniFirma()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Yeni firma</button>
+      <button type="button" data-suz="yakin" onclick="suz('yakin')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Süresi bitecek</button>
+      <button type="button" data-suz="kapali" onclick="suz('kapali')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>Kapalı firmalar</button>
+    </nav>
+    <div class="yan-cikis"><button type="button" onclick="cikis()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Çıkış</button></div>
+  </aside>
+  <div class="yan-perde" onclick="kapat()"></div>
   <header>
+    <button type="button" class="menu-ac" onclick="menuAc()" aria-label="Menüyü aç" title="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     <div class="marka"><div class="logo"><img src="ikon-192.png?v=2" alt="CRM Yönetim"></div><div><b>Yönetim paneli</b><small>FİRMALAR</small></div></div>
-    <div style="display:flex;gap:8px"><button class="btn btn-ana yeni-ust" onclick="yeniFirma()">+ Yeni firma</button><button class="btn btn-ikincil" onclick="cikis()">Çıkış</button></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-ana yeni-ust" onclick="yeniFirma()">+ Yeni firma</button></div>
   </header>
   <main>
     <div class="ozet">
@@ -202,11 +234,11 @@ const kapali=f=>f.durum!=='aktif'||(f.bitis&&f.bitis<bugun());
 const yakin=f=>!kapali(f)&&f.bitis&&gunFark(f.bitis)<=7;
 /* ---------- alt çubuk (yalnız telefonda) ---------- */
 const SUZ_AD={'':'Firmalar',yakin:'7 gün içinde bitecek',kapali:'Durdurulmuş / süresi bitmiş'};
-function suzCiz(s){SUZ=s;$('lBas').textContent=SUZ_AD[s];document.querySelectorAll('#altCubuk [data-suz]').forEach(b=>b.classList.toggle('secili',b.dataset.suz===s));listeCiz()}
+function suzCiz(s){SUZ=s;$('lBas').textContent=SUZ_AD[s];document.querySelectorAll('[data-suz]').forEach(b=>b.classList.toggle('secili',b.dataset.suz===s));listeCiz()}
 function suz(s){kapat();suzCiz(s);scrollTo({top:0})}
 function genelBakis(){kapat();ARA=$('araK').value='';suzCiz('');scrollTo({top:0,behavior:'smooth'})}
 // Geri: önce açık pencereyi kapatır, sonra süzgeci ve aramayı kaldırır, zaten oradaysa sayfanın başına çıkar
-function geri(){if($('perde').classList.contains('acik'))kapat();else genelBakis()}
+function geri(){if(acikMi())kapat();else genelBakis()}
 function durumEtk(f){
   if(f.durum!=='aktif')return '<span class="etk e-dur">Durduruldu</span>';
   if(f.bitis&&f.bitis<bugun())return '<span class="etk e-dur">Süresi bitti</span>';
@@ -226,11 +258,14 @@ function listeCiz(){
   </div>`).join('')||`<div class="bos">${!FIRMALAR.length?'Henüz firma yok. "Yeni firma" ile açın.':ARA?'Sonuç yok.':SUZ?'Bu durumda firma yok.':'Sonuç yok.'}</div>`;
 }
 
-function ac(b,ic){$('pencere').innerHTML=`<div class="pencere-ust"><h3>${b}</h3><button class="kapat" onclick="kapat()">×</button></div><div class="pencere-ic" id="pIc">${ic}</div>`;if(!$('perde').classList.contains('acik'))history.pushState({pencere:1},'');$('perde').classList.add('acik');document.body.classList.add('pencere-acik')}
-function gizle(){$('perde').classList.remove('acik');document.body.classList.remove('pencere-acik')}
-// Pencere bir geçmiş adımıdır: telefonun kendi geri tuşu da paneli değil pencereyi kapatır
-function kapat(){if(!$('perde').classList.contains('acik'))return;gizle();if(history.state&&history.state.pencere)history.back()}
-addEventListener('popstate',gizle);
+function ac(b,ic){$('pencere').innerHTML=`<div class="pencere-ust"><h3>${b}</h3><button class="kapat" onclick="kapat()">×</button></div><div class="pencere-ic" id="pIc">${ic}</div>`;adimEkle();document.body.classList.remove('menu-acik');$('perde').classList.add('acik');document.body.classList.add('pencere-acik')}
+const adimEkle=()=>{if(!(history.state&&history.state.pencere))history.pushState({pencere:1},'')};
+const acikMi=()=>$('perde').classList.contains('acik')||document.body.classList.contains('menu-acik');
+function menuAc(){adimEkle();document.body.classList.add('menu-acik')}
+function gizle(){$('perde').classList.remove('acik');document.body.classList.remove('pencere-acik','menu-acik')}
+// Pencere ve menü bir geçmiş adımıdır: telefonun kendi geri tuşu da paneli değil onları kapatır
+function kapat(){if(!acikMi())return;gizle();if(history.state&&history.state.pencere)history.back()}
+addEventListener('popstate',gizle);if(history.state&&history.state.pencere)history.replaceState(null,'');
 function hata(m){let e=$('fh');if(!e){e=document.createElement('div');e.id='fh';e.className='uyari';$('pIc').appendChild(e)}e.textContent=m;e.scrollIntoView({block:'nearest',behavior:'smooth'})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')kapat()});
 
