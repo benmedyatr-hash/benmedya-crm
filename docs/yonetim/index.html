@@ -82,6 +82,7 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
 .giris form{width:100%;max-width:380px;padding:32px 26px}
 .giris h1{font-size:21px;margin-top:16px}.giris p{color:var(--soluk);font-size:13.5px;margin-top:4px}
 .gizli{display:none!important}
+.alt-cubuk{display:none}
 .goz-kap{position:relative;display:block}
 .goz-kap input{padding-right:48px}
 .goz{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:40px;height:38px;display:grid;place-items:center;color:#a1a1aa;border-radius:8px;background:none;border:0;cursor:pointer}
@@ -95,6 +96,22 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
   .ara{max-width:none}
   .ust{height:auto;padding:12px 14px;flex-wrap:wrap}
   .perde{align-items:flex-end;padding:0}.pencere{border-radius:18px 18px 0 0;max-height:92vh}
+  /* Alt çubuk: Kalkan ve Hesap'takiyle aynı ölçü ve düzen; ortada yükselen Genel Bakış, en sağda çift oklu Geri (kullanıcı, 25.12.2026) */
+  main{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  header .yeni-ust{display:none}
+  .alt-cubuk{display:flex;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:20;height:calc(58px + env(safe-area-inset-bottom,0px));padding:0 8px env(safe-area-inset-bottom,0px);
+    background:#fff;border:1px solid var(--cizgi);border-bottom:0;border-radius:16px 16px 0 0;box-shadow:0 -3px 14px rgba(20,20,30,.08)}
+  .alt-cubuk button{flex:1 1 0;min-width:0;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;line-height:13px;font-weight:600;color:var(--soluk);-webkit-tap-highlight-color:transparent}
+  .alt-cubuk svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .alt-cubuk button.secili,.alt-cubuk button:active{color:var(--vurgu)}
+  .alt-cubuk .alt-orta{flex:0 0 56px;height:56px;margin:-34px 6px 0;border-radius:50%;color:#fff;background:linear-gradient(135deg,#b54d78,#7d2e4f);border:4px solid var(--bg);box-shadow:0 5px 14px rgba(125,46,79,.35)}
+  .alt-cubuk .alt-orta:active{color:#fff;background:#7d2e4f}
+  .alt-cubuk .alt-orta svg{width:24px;height:24px}
+  /* Pencere açıkken çubuk altta görünür kalır: Geri pencereyi kapatır */
+  .perde{bottom:calc(58px + env(safe-area-inset-bottom,0px))}
+  .pencere{max-height:calc(100% - 44px)}
+  body.pencere-acik .alt-cubuk{z-index:31;border-radius:0;box-shadow:none}
+  body.pencere-acik .alt-orta{height:44px;flex-basis:44px;margin:0 12px;border-width:0;box-shadow:none}
 }
 </style>
 </head>
@@ -113,7 +130,7 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
 <div id="panel" class="gizli">
   <header>
     <div class="marka"><div class="logo"><img src="ikon-192.png?v=2" alt="CRM Yönetim"></div><div><b>Yönetim paneli</b><small>FİRMALAR</small></div></div>
-    <div style="display:flex;gap:8px"><button class="btn btn-ana" onclick="yeniFirma()">+ Yeni firma</button><button class="btn btn-ikincil" onclick="cikis()">Çıkış</button></div>
+    <div style="display:flex;gap:8px"><button class="btn btn-ana yeni-ust" onclick="yeniFirma()">+ Yeni firma</button><button class="btn btn-ikincil" onclick="cikis()">Çıkış</button></div>
   </header>
   <main>
     <div class="ozet">
@@ -123,11 +140,18 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
       <div class="kart"><span>Durdurulmuş / süresi bitmiş</span><b id="oD">–</b></div>
     </div>
     <div class="kart">
-      <div class="ust"><h2>Firmalar</h2><input class="ara" placeholder="Firma ya da e-posta ara" oninput="ARA=this.value;listeCiz()"></div>
+      <div class="ust"><h2 id="lBas">Firmalar</h2><input class="ara" id="araK" placeholder="Firma ya da e-posta ara" oninput="ARA=this.value;listeCiz()"></div>
       <div class="bas"><div>Firma</div><div>Kullanıcı</div><div>Durum</div><div>Bitiş</div><div>Son giriş</div><div>Kayıt</div></div>
       <div id="liste"><div class="bos">Yükleniyor…</div></div>
     </div>
   </main>
+  <nav class="alt-cubuk" id="altCubuk" aria-label="Alt çubuk">
+    <button type="button" onclick="yeniFirma()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Yeni Firma</button>
+    <button type="button" data-suz="yakin" onclick="suz('yakin')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Bitecek</button>
+    <button type="button" class="alt-orta" onclick="genelBakis()" title="Genel Bakış" aria-label="Genel Bakış"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7.5" height="9.5" rx="2"/><rect x="14" y="3" width="7" height="5.5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7.5" height="5" rx="2"/></svg></button>
+    <button type="button" data-suz="kapali" onclick="suz('kapali')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>Kapalı</button>
+    <button type="button" id="geriDugme" onclick="geri()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.5 6l-6 6 6 6M18.5 6l-6 6 6 6"/></svg>Geri</button>
+  </nav>
 </div>
 <div class="perde" id="perde" onclick="if(event.target===this)kapat()"><div class="pencere" id="pencere"></div></div>
 
@@ -138,7 +162,7 @@ const sb=supabase.createClient(CRM_AYAR.url,CRM_AYAR.anahtar,{auth:{persistSessi
 const sbKayit=supabase.createClient(CRM_AYAR.url,CRM_AYAR.anahtar,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'crm-kayit-gecici',lock:(ad,sure,fn)=>fn()}});
 const SEKTOR=Object.fromEntries(Object.entries(window.SEKTORLER).map(([a,x])=>[a,x.ad])); // ortak liste: ../sektorler.js
 const RENK=['Bordo','Lacivert','Yeşil','Mor','Turuncu','Antrasit'];
-let FIRMALAR=[],ARA='';
+let FIRMALAR=[],ARA='',SUZ='';
 const k=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const $=i=>document.getElementById(i);
 const bugun=()=>new Date().toISOString().slice(0,10);
@@ -168,14 +192,21 @@ async function yukle(){
   const{data,error}=await sb.rpc('yonetici_liste');
   if(error){$('liste').innerHTML=`<div class="bos">${k(HATA(error.message))}</div>`;return}
   FIRMALAR=data||[];
-  const b=bugun();
-  const kapali=f=>f.durum!=='aktif'||(f.bitis&&f.bitis<b);
   $('oT').textContent=FIRMALAR.length;
   $('oA').textContent=FIRMALAR.filter(f=>!kapali(f)).length;
-  $('oY').textContent=FIRMALAR.filter(f=>!kapali(f)&&f.bitis&&gunFark(f.bitis)<=7).length;
+  $('oY').textContent=FIRMALAR.filter(yakin).length;
   $('oD').textContent=FIRMALAR.filter(kapali).length;
   listeCiz();
 }
+const kapali=f=>f.durum!=='aktif'||(f.bitis&&f.bitis<bugun());
+const yakin=f=>!kapali(f)&&f.bitis&&gunFark(f.bitis)<=7;
+/* ---------- alt çubuk (yalnız telefonda) ---------- */
+const SUZ_AD={'':'Firmalar',yakin:'7 gün içinde bitecek',kapali:'Durdurulmuş / süresi bitmiş'};
+function suzCiz(s){SUZ=s;$('lBas').textContent=SUZ_AD[s];document.querySelectorAll('#altCubuk [data-suz]').forEach(b=>b.classList.toggle('secili',b.dataset.suz===s));listeCiz()}
+function suz(s){kapat();suzCiz(s);scrollTo({top:0})}
+function genelBakis(){kapat();ARA=$('araK').value='';suzCiz('');scrollTo({top:0,behavior:'smooth'})}
+// Geri: önce açık pencereyi kapatır, sonra süzgeci ve aramayı kaldırır, zaten oradaysa sayfanın başına çıkar
+function geri(){if($('perde').classList.contains('acik'))kapat();else genelBakis()}
 function durumEtk(f){
   if(f.durum!=='aktif')return '<span class="etk e-dur">Durduruldu</span>';
   if(f.bitis&&f.bitis<bugun())return '<span class="etk e-dur">Süresi bitti</span>';
@@ -184,7 +215,7 @@ function durumEtk(f){
 }
 function listeCiz(){
   const q=ARA.trim().toLocaleLowerCase('tr');
-  const l=FIRMALAR.filter(f=>!q||f.ad.toLocaleLowerCase('tr').includes(q)||String(f.kullanicilar||'').toLowerCase().includes(q));
+  const l=FIRMALAR.filter(f=>(SUZ==='yakin'?yakin(f):SUZ==='kapali'?kapali(f):true)&&(!q||f.ad.toLocaleLowerCase('tr').includes(q)||String(f.kullanicilar||'').toLowerCase().includes(q)));
   $('liste').innerHTML=l.map(f=>`<div class="satir" onclick="firmaDetay('${f.id}')">
     <div><div class="ad">${k(f.ad)}</div><div class="alt">${k(SEKTOR[f.sektor]||'Genel')}${f.notlar?' · '+k(f.notlar):''}</div></div>
     <div class="alt gizle">${k(f.kullanicilar)||'<span style="color:var(--kirmizi)">Kullanıcı yok</span>'}</div>
@@ -192,11 +223,14 @@ function listeCiz(){
     <div class="alt gizle">${f.bitis?trTarih(f.bitis):'Süresiz'}</div>
     <div class="alt gizle">${f.son_giris?trTarih(f.son_giris):'Hiç girmedi'}</div>
     <div class="alt gizle">${f.musteri} müş. · ${f.randevu} rnd.</div>
-  </div>`).join('')||`<div class="bos">${FIRMALAR.length?'Sonuç yok.':'Henüz firma yok. Sağ üstten "+ Yeni firma" ile açın.'}</div>`;
+  </div>`).join('')||`<div class="bos">${!FIRMALAR.length?'Henüz firma yok. "Yeni firma" ile açın.':ARA?'Sonuç yok.':SUZ?'Bu durumda firma yok.':'Sonuç yok.'}</div>`;
 }
 
-function ac(b,ic){$('pencere').innerHTML=`<div class="pencere-ust"><h3>${b}</h3><button class="kapat" onclick="kapat()">×</button></div><div class="pencere-ic" id="pIc">${ic}</div>`;$('perde').classList.add('acik')}
-function kapat(){$('perde').classList.remove('acik')}
+function ac(b,ic){$('pencere').innerHTML=`<div class="pencere-ust"><h3>${b}</h3><button class="kapat" onclick="kapat()">×</button></div><div class="pencere-ic" id="pIc">${ic}</div>`;if(!$('perde').classList.contains('acik'))history.pushState({pencere:1},'');$('perde').classList.add('acik');document.body.classList.add('pencere-acik')}
+function gizle(){$('perde').classList.remove('acik');document.body.classList.remove('pencere-acik')}
+// Pencere bir geçmiş adımıdır: telefonun kendi geri tuşu da paneli değil pencereyi kapatır
+function kapat(){if(!$('perde').classList.contains('acik'))return;gizle();if(history.state&&history.state.pencere)history.back()}
+addEventListener('popstate',gizle);
 function hata(m){let e=$('fh');if(!e){e=document.createElement('div');e.id='fh';e.className='uyari';$('pIc').appendChild(e)}e.textContent=m;e.scrollIntoView({block:'nearest',behavior:'smooth'})}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')kapat()});
 
