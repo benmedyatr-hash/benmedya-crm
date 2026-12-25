@@ -1,9 +1,9 @@
 // Yönetim panelini "uygulama olarak kur" için. Veri önbelleğe alınmaz; önce ağ, olmazsa önbellek.
-const SURUM = 'crm-yonetim-v8';
+const SURUM = 'crm-yonetim-v9';
 const ISKELET = ['./', 'index.html', '../ayar.js', '../sektorler.js?v=2', 'manifest.webmanifest', 'ikon-192.png'];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(SURUM).then(c => c.addAll(ISKELET)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(SURUM).then(c => c.addAll(ISKELET.map(a => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('crm-yonetim') && k !== SURUM).map(k => caches.delete(k)))).then(() => self.clients.claim()));
@@ -12,7 +12,8 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith(
-    fetch(e.request).then(r => { const k = r.clone(); caches.open(SURUM).then(c => c.put(e.request, k)); return r; })
+    // no-cache: GitHub "10 dakika sakla" diyor; her açılışta değişti mi diye sorulur, yeni sürüm hemen gelir.
+    fetch(e.request, { cache: 'no-cache' }).then(r => { const k = r.clone(); caches.open(SURUM).then(c => c.put(e.request, k)); return r; })
       .catch(() => caches.match(e.request).then(r => r || caches.match('index.html')))
   );
 });
