@@ -106,7 +106,10 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
 #yBil[aria-checked=true] i{background:var(--vurgu)}#yBil[aria-checked=true] i::after{transform:translateX(20px)}
 #yBil:disabled,#yDen:disabled{opacity:.5}
 .yan .yan-cikis button{color:var(--kirmizi)}.yan .yan-cikis button:hover{background:var(--kirmizi-acik)}
-.menu-ac,.yan-perde{display:none}
+.menu-ac,.yan-perde,.marka-ust{display:none}
+/* Üst şerit bütün uygulamalarda aynı: solda sayfa ikonu ve başlığı, sağda dikey çizgi, uygulama ikonu ve adı, en sağda menü (kullanıcı, 27.12.2026) */
+.sayfa-ad{display:flex;align-items:center;gap:9px;min-width:0;font-size:16px;font-weight:700;white-space:nowrap}.sayfa-ad span{overflow:hidden;text-overflow:ellipsis}
+.sayfa-ad svg{flex:none;width:22px;height:22px;fill:none;stroke:var(--vurgu);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .goz-kap{position:relative;display:block}
 .goz-kap input{padding-right:48px}
 .goz{position:absolute;right:3px;top:50%;transform:translateY(-50%);width:40px;height:38px;display:grid;place-items:center;color:#a1a1aa;border-radius:8px;background:none;border:0;cursor:pointer}
@@ -124,8 +127,9 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
   main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
   header .yeni-ust{display:none}
   #panel{padding-left:0}
-  header{justify-content:flex-start;gap:10px}
-  .menu-ac{display:grid;place-items:center;width:42px;height:42px;margin-left:-8px;border-radius:10px}.menu-ac svg{width:24px;height:24px}
+  header{height:62px;gap:12px;padding:0 14px}.sayfa-ad{margin-right:auto}
+  .marka-ust{display:flex;align-items:center;gap:8px;flex:none;height:26px;padding-left:12px;border-left:1px solid var(--vurgu);font-size:14px;font-weight:700}.marka-ust img{width:26px;height:26px;border-radius:7px}
+  .menu-ac{display:grid;place-items:center;flex:none;width:42px;height:42px;border-radius:10px;color:#fff;background:linear-gradient(135deg,var(--vurgu),#5f1f3a);box-shadow:0 3px 8px rgba(95,31,58,.25)}.menu-ac svg{width:24px;height:24px}
   .yan{width:min(80vw,280px);transform:translateX(-105%);visibility:hidden;transition:transform .22s ease,visibility .22s;border-right:0}
   .yan-perde{display:block;position:fixed;inset:0;background:rgba(20,16,22,.45);z-index:39;opacity:0;pointer-events:none;transition:opacity .22s}
   body.menu-acik{overflow:hidden}
@@ -183,9 +187,10 @@ const acilisSayac=setTimeout(acilisHata,20000);
   </aside>
   <div class="yan-perde" onclick="kapat()"></div>
   <header>
+    <span class="sayfa-ad" id="sayfaAd"></span>
+    <button class="btn btn-ana yeni-ust" onclick="yeniFirma()">+ Yeni firma</button>
+    <div class="marka-ust"><img src="ikon-192.png?v=2" alt="">CRM</div>
     <button type="button" class="menu-ac" onclick="menuAc()" aria-label="Menüyü aç" title="Menü"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
-    <div class="marka"><div class="logo"><img src="ikon-192.png?v=2" alt="CRM Yönetim"></div><div><b>Yönetim paneli</b><small>FİRMALAR</small></div></div>
-    <div style="display:flex;gap:8px"><button class="btn btn-ana yeni-ust" onclick="yeniFirma()">+ Yeni firma</button></div>
   </header>
   <main>
     <div class="ozet">
@@ -306,7 +311,8 @@ const kapali=f=>f.durum!=='aktif'||(f.bitis&&f.bitis<bugun());
 const yakin=f=>!kapali(f)&&f.bitis&&gunFark(f.bitis)<=7;
 /* ---------- alt çubuk (yalnız telefonda) ---------- */
 const SUZ_AD={'':'Firmalar',yakin:'7 gün içinde bitecek',kapali:'Durdurulmuş / süresi bitmiş'};
-function suzCiz(s){SUZ=s;$('lBas').textContent=SUZ_AD[s];document.querySelectorAll('[data-suz]').forEach(b=>b.classList.toggle('secili',b.dataset.suz===s));listeCiz()}
+function sayfaAdi(s){const b=document.querySelector(`#yan [data-suz="${s}"]`);$('sayfaAd').innerHTML=b.querySelector('svg').outerHTML+`<span>${b.textContent.trim()}</span>`}sayfaAdi('');
+function suzCiz(s){SUZ=s;sayfaAdi(s);$('lBas').textContent=SUZ_AD[s];document.querySelectorAll('[data-suz]').forEach(b=>b.classList.toggle('secili',b.dataset.suz===s));listeCiz()}
 function suz(s){kapat();suzCiz(s);scrollTo({top:0})}
 function genelBakis(){kapat();ARA=$('araK').value='';suzCiz('');scrollTo({top:0,behavior:'smooth'})}
 // Geri: önce açık pencereyi kapatır, sonra süzgeci ve aramayı kaldırır, zaten oradaysa sayfanın başına çıkar
