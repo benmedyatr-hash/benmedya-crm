@@ -27,18 +27,25 @@ Deno.serve(async (req) => {
     const a = await anahtarlar();
     webpush.setVapidDetails('https://crm.benmedya.com', a.acik, a.gizli);
     const liste = await sql`select x as j from public.bildirim_kuyrugu() as x`;
+    // Yöneticinin "süresi bitiyor" bildirimleri (07). Burada hata olursa firmaların bildirimleri etkilenmez.
+    try { liste.push(...await sql`select x as j from public.yonetici_kuyrugu() as x`); }
+    catch (e) { console.error('yonetici kuyrugu', (e as Error).message); }
     let gitti = 0, olu = 0, hata = 0;
     await Promise.all(liste.map(async ({ j }) => {
       try {
         await webpush.sendNotification(
           { endpoint: j.endpoint, keys: { p256dh: j.p256dh, auth: j.auth } },
-          JSON.stringify({ baslik: j.baslik, govde: j.govde, etiket: j.etiket, url: '/app/' }),
-          { TTL: 3600, urgency: 'high' },
+          JSON.stringify({ baslik: j.baslik, govde: j.govde, etiket: j.etiket, url: j.url ?? '/app/' }),
+          { TTL: j.url ? 43200 : 3600, urgency: 'high' },
         );
         gitti++;
       } catch (e) {
         const kod = (e as { statusCode?: number }).statusCode;
-        if (kod === 404 || kod === 410) { olu++; await sql`delete from public.bildirim_abonelik where endpoint = ${j.endpoint}`; }
+        if (kod === 404 || kod === 410) {
+          olu++;
+          if (j.url) await sql`delete from public.yonetici_abonelik where endpoint = ${j.endpoint}`;
+          else await sql`delete from public.bildirim_abonelik where endpoint = ${j.endpoint}`;
+        }
         else { hata++; console.error('gonderilemedi', kod, (e as Error).message); }
       }
     }));
