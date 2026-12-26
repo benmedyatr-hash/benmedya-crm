@@ -201,8 +201,6 @@ const acilisSayac=setTimeout(acilisHata,20000);
 <script>
 const ADRES=(window.CRM_AYAR&&CRM_AYAR.adres)||location.origin+location.pathname.replace(/yonetim\.html$/,'');
 const sb=supabase.createClient(CRM_AYAR.url,CRM_AYAR.anahtar,{auth:{persistSession:true,storageKey:'crm-yonetim',lock:(ad,sure,fn)=>fn()}});
-// Yeni kullanıcı açarken yöneticinin oturumu bozulmasın diye ayrı, hafızasız bağlantı
-const sbKayit=supabase.createClient(CRM_AYAR.url,CRM_AYAR.anahtar,{auth:{persistSession:false,autoRefreshToken:false,storageKey:'crm-kayit-gecici',lock:(ad,sure,fn)=>fn()}});
 const SEKTOR=Object.fromEntries(Object.entries(window.SEKTORLER).map(([a,x])=>[a,x.ad])); // ortak liste: ../sektorler.js
 const RENK=['Bordo','Lacivert','Yeşil','Mor','Turuncu','Antrasit'];
 let FIRMALAR=[],ARA='',SUZ='';
@@ -317,12 +315,12 @@ function hizmetListesi(s){const l=((window.SEKTORLER[s]||window.SEKTORLER.genel|
 const hzOku=()=>[...document.querySelectorAll('#hzListe .hz')].filter(s=>s.querySelector('input[type=checkbox]').checked&&s.querySelector('.hz-ad').value.trim())
   .map(s=>({ad:s.querySelector('.hz-ad').value.trim(),fiyat:s.querySelector('.hz-fiyat').value.trim()}));
 function hzSay(){const e=$('hzSay');if(e)e.textContent=hzOku().length+' hizmet eklenecek'}
+// Kullanıcıyı sunucudaki kullanici-ac işi açar (yalnız yönetici oturumuyla); dışarıdan üye olma kapalı.
 async function kullaniciOlustur(eposta,sifre){
-  const{data,error}=await sbKayit.auth.signUp({email:eposta,password:sifre});
-  if(error&&!/already/i.test(error.message))throw new Error(HATA(error.message));
-  if(!error&&data.user&&!data.session)throw new Error('Kullanıcı oluştu ama e-posta onayı bekliyor. Supabase > Authentication > Sign In / Providers > "Confirm email" kapatılmalı.');
-  await sbKayit.auth.signOut().catch(()=>{});
-  return !error; // false = zaten vardı
+  const{data,error}=await sb.functions.invoke('kullanici-ac',{body:{eposta,sifre}});
+  if(error){let m='';try{m=(await error.context.json()).hata}catch(e){}throw new Error(m||'Kullanıcı açılamadı, bağlantıyı kontrol edip tekrar deneyin.')}
+  if(!data||typeof data.yeni!=='boolean')throw new Error('Kullanıcı açılamadı, tekrar deneyin.');
+  return data.yeni; // false = zaten vardı
 }
 async function firmaAc(){
   const ad=$('fA').value.trim(),ep=$('fE').value.trim().toLowerCase(),pw=$('fP').value;

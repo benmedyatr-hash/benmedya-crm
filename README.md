@@ -10,7 +10,7 @@
 Yayın: GitHub Pages, `docs/` klasörü. Güncelleme = commit + push.
 
 ## Supabase ayarları (bir kez)
-1. Authentication > Sign In / Providers > Email: **Confirm email KAPALI** (yönetim paneli kullanıcıyı onaysız açar).
+1. Authentication > Sign In / Providers: **Allow new users to sign up KAPALI** (dışarıdan üye olunmaz). Kullanıcıyı yalnız yönetim paneli, `supabase/functions/kullanici-ac` işiyle açar; bu iş "Verify JWT" KAPALI yayınlanır, yetkiyi kendisi denetler.
 2. Authentication > URL Configuration: Site URL `https://crm.benmedya.com`, Redirect URLs'e `https://crm.benmedya.com/**`.
 3. SQL Editor'de `supabase/kurulum.sql`.
 4. Yönetici hesabı: Authentication > Users > Add user (Auto confirm), sonra SQL:
