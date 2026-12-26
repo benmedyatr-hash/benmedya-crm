@@ -1,6 +1,6 @@
 // BenMedya CRM — kullanıcı açma (Supabase Edge Function: kullanici-ac)
 // Dışarıdan üye olma kapalı olduğu için firma kullanıcılarını YALNIZ yönetici buradan açar.
-// "Verify JWT" KAPALI yayınlanır: oturumu ve yönetici yetkisini bu dosya kendisi denetler.
+// "Verify JWT" AÇIK kalır; oturumu ve yönetici yetkisini ayrıca bu dosya kendisi denetler.
 const U = Deno.env.get('SUPABASE_URL')!;
 const IZINLI = 'https://crm.benmedya.com';
 const BASLIK = {
