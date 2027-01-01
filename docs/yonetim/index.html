@@ -150,6 +150,35 @@ main{max-width:1200px;margin:0 auto;padding:24px 28px 60px}
   body.pencere-acik .alt-cubuk{z-index:31;border-radius:0;box-shadow:none}
   body.pencere-acik .alt-orta{height:44px;flex-basis:44px;margin:0 12px;border-width:0;box-shadow:none}
 }
+
+/* ===== Sol sütun ortak kalıbı (kullanıcı, 2027-01-01; Hesaplarım/Kalkan ile aynı) =====
+   Sola dayalı tam boy; üstte uygulama renginde başlık; satır 40 px / 15px / ikon 20 px;
+   seçili satır açık dolgu + solda 4 px renkli çizgi; altta Dil (mat) · Şifre · Bildirim · Deneme · Çıkış;
+   telefonda alt çubuktakiler sol sütunda tekrar etmez. Biri değişirse hepsi değişir. */
+.yan{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;padding-top:0}
+.yan .marka{height:auto;margin:0 -12px 10px;padding:calc(20px + env(safe-area-inset-top,0px)) 18px 16px;background:linear-gradient(135deg,#7a2f4e,var(--vurgu));color:#fff;border-radius:0 0 18px 0}
+.yan .marka .logo img,.yan .marka img{width:38px;height:38px;border-radius:10px;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.yan .marka b{color:#fff;font-size:15px}.yan .marka small{color:rgba(255,255,255,.85);font-size:12px;letter-spacing:0}
+.yan nav button{height:40px;font-size:15px;font-weight:400;color:#2a3646}
+.yan nav button.secili{background:var(--vurgu-acik);color:#374151;font-weight:600;box-shadow:inset 4px 0 0 var(--vurgu)}
+.yan nav button.secili svg{color:var(--vurgu)}
+.yan .yan-cikis button,.yan .alt-dil{height:auto;min-height:40px;font-size:14px;font-weight:500;color:#2a3646}
+.yan .yan-cikis #yBil{min-height:44px;height:auto}
+.yan .yan-cikis #ySif svg,.yan .alt-dil svg{color:var(--vurgu)}
+.yan .yan-cikis #ySif:hover{background:#fafafb}
+.yan .yan-cikis button:last-child,.yan .yan-cikis button:last-child svg{color:#c2453c}
+.yan .alt-dil{display:flex;align-items:center;gap:12px;padding:0 12px}
+.alt-dil .dil-sec{margin-left:auto;display:flex;border:1px solid var(--cizgi);border-radius:9px;overflow:hidden}
+.alt-dil .dil-sec b{padding:5px 12px;font-size:13px;font-weight:700}
+.alt-dil .dil-sec b:first-child{background:var(--vurgu);color:#fff}
+.alt-dil.pasif{opacity:.45;filter:grayscale(1);pointer-events:none}
+@media(max-width:800px){
+  .yan{width:min(82vw,270px);overscroll-behavior:contain}
+  html:has(body.menu-acik){overflow:hidden;overscroll-behavior:none}
+  .yan-perde{-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+  /* alt çubukta olanlar (Genel Bakış, Yeni firma, Yakında bitecek, Kapalı firmalar) sol sütunda yok */
+  .yan nav{display:none}
+}
 </style>
 </head>
 <body>
@@ -181,6 +210,9 @@ const acilisSayac=setTimeout(acilisHata,20000);
       <button type="button" data-suz="kapali" onclick="suz('kapali')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>Kapalı firmalar</button>
     </nav>
     <div class="yan-cikis">
+      <!-- Ortak kalıp (kullanıcı, 2027-01-01): Dil (çeviri yok → mat) · Şifre değiştir · Bildirim · Deneme · Çıkış -->
+      <div class="alt-dil pasif" aria-disabled="true" title="Bu uygulamada henüz çeviri yok"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>Dil<span class="dil-sec"><b>TR</b><b>EN</b></span></div>
+      <button type="button" id="ySif" onclick="sifreDegistir()"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Şifre değiştir</button>
       <button type="button" id="yBil" class="gizli" role="switch" aria-checked="false" onclick="bilDegis()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M22 8c0-2.3-.8-4.3-2-6"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/><path d="M4 2C2.8 3.7 2 5.7 2 8"/></svg><span>Bildirim<small>Kapalı</small></span><i></i></button>
       <button type="button" id="yDen" class="gizli" onclick="bilDene()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg>Deneme Gönder</button>
       <button type="button" onclick="cikis()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>Çıkış</button></div>
@@ -288,6 +320,16 @@ async function bilDegis(){
     bilCiz(await bilDurum(s));
   }catch(e){console.error(e);bilYaz('Olmadı, tekrar deneyin')}
   b.disabled=false;
+}
+function sifreDegistir(){
+  ac('Şifre değiştir',`<label>Yeni şifre</label><input id="ys1" type="password" autocomplete="new-password" minlength="8"><label>Yeni şifre (tekrar)</label><input id="ys2" type="password" autocomplete="new-password"><div id="ysm" style="margin-top:10px"></div><button class="btn btn-ana" style="margin-top:14px;width:100%" onclick="sifreKaydet(this)">Kaydet</button>`);
+}
+async function sifreKaydet(b){
+  const a=$('ys1').value,c=$('ys2').value,m=$('ysm');
+  if(a.length<8){m.innerHTML='<div class="uyari">Şifre en az 8 karakter olmalı.</div>';return}
+  if(a!==c){m.innerHTML='<div class="uyari">İki şifre aynı değil.</div>';return}
+  b.disabled=true;const{error}=await sb.auth.updateUser({password:a});b.disabled=false;
+  m.innerHTML=error?`<div class="uyari">Değiştirilemedi: ${error.message}</div>`:'<div class="uyari" style="background:var(--yesil-acik);color:var(--yesil)">Şifre değiştirildi.</div>';
 }
 async function bilDene(){
   const b=$('yDen');b.disabled=true;
